@@ -8,7 +8,8 @@ semester project for **Mobile Device Technology and Programming**
 
 ## Current status
 ✅ **Stage 1: Setup and screens complete** (milestones 1–4)
-🟢 Next: Stage 2, the calculator engine (milestone 5)
+🟡 **Stage 2: Calculator logic** in progress (milestone 5 done)
+🟢 Next: wire the buttons to the engine (milestone 6)
 
 See the full plan in [ROADMAP.md](ROADMAP.md).
 
@@ -25,7 +26,15 @@ See the full plan in [ROADMAP.md](ROADMAP.md).
 - **Calculator keypad:** 4×5 grid with digits, `+ − × ÷`, `=`, `.`, `+/-`, `CE`, `C`, and a double-width `0`
 - **Right-aligned display** sized for at least 10 digits
 - **Edge-to-edge safe:** content keeps its padding clear of the status and navigation bars
-- _Calculation logic coming soon_
+- **Calculator engine** (`CalculatorEngine`): step-by-step evaluation like a desk calculator, chained operations, `CE` / `C`, one `.` per number, `+/-`, operator swapping, and `5.0` shown as `5`
+- **Unit tests** for the engine with JUnit 4
+- _Buttons not connected to the engine yet (milestone 6)_
+
+## Run the tests
+Right-click `CalculatorEngineTest` → **Run**, or from the terminal:
+```bash
+./gradlew test
+```
 
 ## Run it locally
 1. Clone the repo
@@ -45,7 +54,8 @@ calculator-app/
 ├── app/src/main/
 │   ├── java/com/example/calculator/
 │   │   ├── IntroActivity.java     # opening screen with student details
-│   │   └── MainActivity.java      # the calculator screen
+│   │   ├── MainActivity.java      # the calculator screen
+│   │   └── CalculatorEngine.java  # calculator logic, no Android code
 │   ├── res/
 │   │   ├── layout/
 │   │   │   ├── activity_intro.xml # intro screen layout
@@ -54,6 +64,8 @@ calculator-app/
 │   │       ├── strings.xml        # all UI text and button labels
 │   │       └── themes.xml         # app theme + CalcButton style
 │   └── AndroidManifest.xml        # IntroActivity is the launcher
+├── app/src/test/java/com/example/calculator/
+│   └── CalculatorEngineTest.java  # JUnit tests for the engine
 ├── ROADMAP.md
 └── README.md
 ```
@@ -70,6 +82,11 @@ calculator-app/
 - **Grids with weights:** `0dp` + `layout_weight` along the parent's orientation, weight `2` for a double-width key
 - **Styles:** a shared `CalcButton` style in `themes.xml`, with per-button overrides
 - **Attribute values:** `match_parent` / `wrap_content` only for sizes; weights are numbers, margins are `dp`, text sizes are `sp`
+- **Separating logic from UI:** a plain Java class with no Android imports, so it can be tested on its own
+- **Calculator state:** `currentEntry` (String), `storedValue`, `pendingOperator`, and the `startNewEntry` flag that separates "still typing" from "start the next number"
+- **Step-by-step evaluation:** an operator first finishes the pending operation, so `9 − 4 × 2 = 10`
+- **Java details:** `.equals()` vs `==` for Strings, `char` vs `String`, `switch`, casting `double` to `long`, why returning a `char` from a `double` method compiles but is wrong
+- **JUnit 4:** `@Test`, `@Ignore`, `assertEquals(expected, actual)`, arrange / act / assert, `src/test` vs `src/androidTest`
 - **Git from the terminal:** `remote`, tracking branches, `git rm`, `git rm --cached`, `.gitattributes` and GitHub's language stats
 
 ## Screenshots
