@@ -62,15 +62,18 @@ Stack: Java + XML layouts in Android Studio
 
 **I learned:** separating logic from UI, the three key rules (digit / operator / equals), why `startNewEntry` exists, `.equals()` vs `==`, JUnit 4 (`@Test`, `@Ignore`, `assertEquals`)
 
-### 6. Connect the buttons 🟡 next
-- [ ] One shared `onClick` for all buttons (the course's pattern)
-- [ ] Digits and `.` build the entry
-- [ ] Operators and `=` call the engine
-- [ ] The display updates after every press
+### 6. Connect the buttons ✅
+- [x] `MainActivity` implements `View.OnClickListener` (the course's pattern)
+- [x] One shared `onClick` for all 19 buttons, ids kept in arrays
+- [x] Digits use the array position (`(char) ('0' + i)`), so labels can change safely
+- [x] `.`, operators, `=`, `CE`, `C`, `+/-` each call one engine method
+- [x] `updateDisplay()` refreshes the display after every press
+- [x] Removed `@SuppressWarnings("unused")` from the engine
+- [x] Tested on the emulator: `5 + 3 =`, `9 − 4 × 2 =`, `5 + 3 CE 4 =`, `7 +/-`, `0.5 + 0.5 =`
 
-**I will learn:** handling many buttons cleanly, `v.getId()`, keeping the UI in sync with state
+**I learned:** how a tap travels (listener → `onClick` → engine → display), `implements` and `this`, `v.getId()`, why `R.id` can't be used in a `switch`, char arithmetic, single source of truth
 
-### 7. Edge cases and polish
+### 7. Edge cases and polish 🟡 next
 - [x] `CE` clears only the current entry, `C` clears everything (done in the engine, tested)
 - [ ] `+/-` on `0`, on an empty display and on a result
 - [x] Only one `.` per number, no leading zeros (done in the engine)
@@ -84,7 +87,6 @@ Stack: Java + XML layouts in Android Studio
 - [ ] Floating-point noise hidden (`0.1 + 0.2`), un-ignore the test
 - [ ] No scientific notation (`1.0E10`)
 - [ ] Survives screen rotation (`onSaveInstanceState`)
-- [ ] Remove `@SuppressWarnings("unused")` from the engine
 
 **I will learn:** defensive input handling, `BigDecimal` / number formatting, the activity lifecycle
 

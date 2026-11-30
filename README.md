@@ -8,15 +8,15 @@ semester project for **Mobile Device Technology and Programming**
 
 ## Current status
 ✅ **Stage 1: Setup and screens complete** (milestones 1–4)
-🟡 **Stage 2: Calculator logic** in progress (milestone 5 done)
-🟢 Next: wire the buttons to the engine (milestone 6)
+🟡 **Stage 2: Calculator logic** in progress (milestones 5–6 done, **the calculator works**)
+🟢 Next: edge cases and polish (milestone 7)
 
 See the full plan in [ROADMAP.md](ROADMAP.md).
 
 ## Assignment requirements
 - [x] Starts with an activity showing the student's details
-- [ ] Digit buttons, the four basic operations and `=` (buttons in place, logic next)
-- [ ] Extra buttons that work: `.`, `+/-`, `CE` (buttons in place, logic next)
+- [x] Digit buttons, the four basic operations and `=`
+- [x] Extra buttons that work: `.`, `+/-`, `CE`
 - [x] Display with at least 10 positions
 - [ ] Bonus: background music on the intro screen
 
@@ -28,7 +28,8 @@ See the full plan in [ROADMAP.md](ROADMAP.md).
 - **Edge-to-edge safe:** content keeps its padding clear of the status and navigation bars
 - **Calculator engine** (`CalculatorEngine`): step-by-step evaluation like a desk calculator, chained operations, `CE` / `C`, one `.` per number, `+/-`, operator swapping, and `5.0` shown as `5`
 - **Unit tests** for the engine with JUnit 4
-- _Buttons not connected to the engine yet (milestone 6)_
+- **All 19 buttons wired** to the engine through one shared `onClick`, with the display updated after every press
+- _Still to come: Error handling, 10-digit limit, keeping state on rotation (milestone 7)_
 
 ## Run the tests
 Right-click `CalculatorEngineTest` → **Run**, or from the terminal:
@@ -54,7 +55,7 @@ calculator-app/
 ├── app/src/main/
 │   ├── java/com/example/calculator/
 │   │   ├── IntroActivity.java     # opening screen with student details
-│   │   ├── MainActivity.java      # the calculator screen
+│   │   ├── MainActivity.java      # calculator screen: buttons → engine → display
 │   │   └── CalculatorEngine.java  # calculator logic, no Android code
 │   ├── res/
 │   │   ├── layout/
@@ -87,6 +88,11 @@ calculator-app/
 - **Step-by-step evaluation:** an operator first finishes the pending operation, so `9 − 4 × 2 = 10`
 - **Java details:** `.equals()` vs `==` for Strings, `char` vs `String`, `switch`, casting `double` to `long`, why returning a `char` from a `double` method compiles but is wrong
 - **JUnit 4:** `@Test`, `@Ignore`, `assertEquals(expected, actual)`, arrange / act / assert, `src/test` vs `src/androidTest`
+- **Connecting UI to logic:** the activity implements `View.OnClickListener`, every button calls `setOnClickListener(this)`, and one `onClick(View v)` decides which engine method to call
+- **Button ids in arrays:** looping over `R.id` arrays to set listeners, and using the array position as the digit with `(char) ('0' + i)`
+- **Why `if / else if` instead of `switch`:** in current Android projects `R.id` values aren't compile-time constants
+- **Single source of truth:** `updateDisplay()` is the only place the screen is written, so the display always matches the engine
+- **Labels vs engine characters:** the `×` button sends `'*'`; anything outside `+ - * /` would silently fall to `default`
 - **Git from the terminal:** `remote`, tracking branches, `git rm`, `git rm --cached`, `.gitattributes` and GitHub's language stats
 
 ## Screenshots
