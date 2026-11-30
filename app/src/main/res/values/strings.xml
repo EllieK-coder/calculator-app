@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Calculator</string>
+
+    <!-- Intro screen -->
+    <string name="university">Πανεπιστήμιο Δυτικής Αττικής</string>
+    <string name="programme">Π.Μ.Σ. Πληροφορική και Εφαρμογές</string>
+    <string name="course">Τεχνολογία και Προγραμματισμός Κινητών Συσκευών</string>
+    <string name="student_name">Elianna Kalodimou</string>
+    <string name="student_id">Α.Μ.: mccict25019 </string>
+    <string name="start">Έναρξη</string>
 </resources>
