@@ -30,8 +30,8 @@ Stack: Java + XML layouts in Android Studio
 - [x] `btn_start` button
 - [x] All text in `strings.xml`
 - [x] Start button opens the calculator with an explicit `Intent`
-- [ ] Decide what Back does (`finish()`)
-- [ ] Fix the insets listener so it doesn't overwrite the 24dp padding
+- [x] Decide what Back does (`finish()`)
+- [x] Fix the insets listener so it doesn't overwrite the 24dp padding
 
 **I learned:** LinearLayout, `orientation` / `gravity` values, `strings.xml`, `@+id/`, `findViewById`, "cannot find symbol" and "resource not found" errors, `Intent`, `startActivity`
 
