@@ -2,6 +2,7 @@ package com.example.calculator;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
@@ -17,18 +18,24 @@ public class IntroActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_intro);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+
+        View root = findViewById(R.id.main);
+        int padLeft = root.getPaddingLeft();
+        int padTop = root.getPaddingTop();
+        int padRight = root.getPaddingRight();
+        int padBottom = root.getPaddingBottom();
+
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            v.setPadding(padLeft + systemBars.left, padTop + systemBars.top, padRight + systemBars.right, padBottom + systemBars.bottom);
             return insets;
         });
 
         Button btnStart = findViewById(R.id.btn_start);
-        if (btnStart != null) {
-            btnStart.setOnClickListener(v -> {
-                Intent intent = new Intent(IntroActivity.this, MainActivity.class);
-                startActivity(intent);
-            });
-        }
+        btnStart.setOnClickListener(v -> {
+            Intent intent = new Intent(IntroActivity.this, MainActivity.class);
+            startActivity(intent);
+            finish();
+        });
     }
 }
