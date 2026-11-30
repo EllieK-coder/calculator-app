@@ -30,27 +30,28 @@ Stack: Java + XML layouts in Android Studio
 - [x] `btn_start` button
 - [x] All text in `strings.xml`
 - [x] Start button opens the calculator with an explicit `Intent`
-- [ ] Decide what Back does (`finish()`)
-- [ ] Fix the insets listener so it doesn't overwrite the 24dp padding
+- [x] Decide what Back does (`finish()` after opening the calculator)
+- [x] Fix the insets listener so it doesn't overwrite the XML padding (both activities)
 
 **I learned:** LinearLayout, `orientation` / `gravity` values, `strings.xml`, `@+id/`, `findViewById`, "cannot find symbol" and "resource not found" errors, `Intent`, `startActivity`
 
-### 4. Calculator layout 🟡 current
+### 4. Calculator layout ✅
 - [x] Display `TextView`, right-aligned (`end|center_vertical`)
 - [x] Row 1: `CE`, `+/-`, `C`, `÷`
-- [ ] Rows 2–5: digits, `× − +`, `0` (double width), `.`, `=`
-- [ ] Equal-sized buttons using `layout_weight` + `0dp`
-- [ ] Text size and margins on the buttons
-- [ ] Display fits at least 10 digits
-- [ ] Looks right in portrait
+- [x] Rows 2–5: digits, `× − +`, `0` (double width), `.`, `=`
+- [x] Equal-sized buttons using `layout_weight` + `0dp`
+- [x] Text size and margins through a shared `CalcButton` style
+- [x] All labels in `strings.xml`
+- [x] Display fits at least 10 digits
+- [x] Looks right in portrait
 
-**I will learn:** nested layouts, `layout_weight`, `gravity`, `sp` vs `dp`, styles and colours
+**I learned:** nested LinearLayouts, `layout_weight`, `0dp` along the parent's orientation, `gravity` combinations, `sp` vs `dp`, styles in `themes.xml`, overriding a style attribute, why `tools:ignore="all"` hides real problems
 
 ---
 
 ## Stage 2: Calculator logic
 
-### 5. Calculator engine
+### 5. Calculator engine 🟡 next
 - [ ] Plain Java class with no Android imports (`CalculatorEngine`)
 - [ ] Holds the current entry, the stored value and the pending operator
 - [ ] Step-by-step evaluation (like a desk calculator)
