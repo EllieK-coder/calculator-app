@@ -2,111 +2,211 @@ package com.example.calculator;
 
 import static org.junit.Assert.assertEquals;
 
-import org.junit.Ignore;
 import org.junit.Test;
 
 public class CalculatorEngineTest {
 
-    // 5 + 3 = 8
+    // Helper: press a sequence of keys written as text, e.g. "5+3=".
+    // Digits, '.', '+', '-', '*', '/', '=' ; 'c' = CE, 'C' = C, 's' = +/-
+    private CalculatorEngine press(String keys) {
+        CalculatorEngine e = new CalculatorEngine();
+        for (char k : keys.toCharArray()) {
+            if (Character.isDigit(k)) {
+                e.inputDigit(k);
+            } else if (k == '.') {
+                e.inputDecimal();
+            } else if (k == '=') {
+                e.inputEquals();
+            } else if (k == 'c') {
+                e.clearEntry();
+            } else if (k == 'C') {
+                e.clear();
+            } else if (k == 's') {
+                e.toggleSign();
+            } else {
+                e.inputOperator(k);
+            }
+        }
+        return e;
+    }
+
+    // ---------- Milestone 5: basic behaviour ----------
+
     @Test
     public void simpleAddition() {
-        CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('5');
-        e.inputOperator('+');
-        e.inputDigit('3');
-        e.inputEquals();
-        assertEquals("8", e.getCurrentEntry());
+        assertEquals("8", press("5+3=").getCurrentEntry());
     }
 
-    // 5 + 3 + 2 = 10  (the second + calculates 5 + 3 = 8 first)
     @Test
     public void chainedAddition() {
-        CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('5');
-        e.inputOperator('+');
-        e.inputDigit('3');
-        e.inputOperator('+');
-        e.inputDigit('2');
-        e.inputEquals();
-        assertEquals("10", e.getCurrentEntry());
+        assertEquals("10", press("5+3+2=").getCurrentEntry());
     }
 
-    // 9 - 4 * 2 = 10  (step by step: 9 - 4 = 5, then 5 * 2 = 10; NOT 1)
     @Test
     public void stepByStepNotPrecedence() {
-        CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('9');
-        e.inputOperator('-');
-        e.inputDigit('4');
-        e.inputOperator('*');
-        e.inputDigit('2');
-        e.inputEquals();
-        assertEquals("10", e.getCurrentEntry());
+        assertEquals("10", press("9-4*2=").getCurrentEntry());
     }
 
-    // 5 + 3 CE 4 = 9  (CE removes only the 3; the 5 and + are kept)
     @Test
     public void clearEntryKeepsOperator() {
-        CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('5');
-        e.inputOperator('+');
-        e.inputDigit('3');
-        e.clearEntry();
-        e.inputDigit('4');
-        e.inputEquals();
-        assertEquals("9", e.getCurrentEntry());
+        assertEquals("9", press("5+3c4=").getCurrentEntry());
     }
 
-    // 0.5 + 0.5 = 1  (formatResult shows 1.0 as "1")
     @Test
     public void decimalsAddUp() {
-        CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('0');
-        e.inputDecimal();
-        e.inputDigit('5');
-        e.inputOperator('+');
-        e.inputDigit('0');
-        e.inputDecimal();
-        e.inputDigit('5');
-        e.inputEquals();
-        assertEquals("1", e.getCurrentEntry());
+        assertEquals("1", press("0.5+0.5=").getCurrentEntry());
     }
 
-    // 5 + * 3 = 15  (pressing * right after + swaps the operator)
     @Test
     public void doubleOperatorSwaps() {
-        CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('5');
-        e.inputOperator('+');
-        e.inputOperator('*');
-        e.inputDigit('3');
-        e.inputEquals();
-        assertEquals("15", e.getCurrentEntry());
+        assertEquals("15", press("5+*3=").getCurrentEntry());
     }
 
-    // 0 0 7 shows "7", not "007"  (no = here: checks the entry while typing)
     @Test
     public void leadingZeroReplaced() {
-        CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('0');
-        e.inputDigit('0');
-        e.inputDigit('7');
-        assertEquals("7", e.getCurrentEntry());
+        assertEquals("7", press("007").getCurrentEntry());
     }
 
-    // Known bug: double gives 0.30000000000000004 -> fix in milestone 7
-    @Ignore("fix in milestone 7: rounding for display")
     @Test
-    public void floatingPointNoise() {
-        CalculatorEngine e = new CalculatorEngine();
-        e.inputDigit('0');
-        e.inputDecimal();
-        e.inputDigit('1');
-        e.inputOperator('+');
-        e.inputDigit('0');
-        e.inputDecimal();
-        e.inputDigit('2');
-        e.inputEquals();
-        assertEquals("0.3", e.getCurrentEntry());
+    public void negativeResult() {
+        assertEquals("-2", press("3-5=").getCurrentEntry());
+    }
+
+    // ---------- Milestone 7: Error state ----------
+
+    @Test
+    public void divideByZeroShowsError() {
+        assertEquals("Error", press("5/0=").getCurrentEntry());
+    }
+
+    @Test
+    public void zeroDividedByZeroShowsError() {
+        assertEquals("Error", press("0/0=").getCurrentEntry());
+    }
+
+    @Test
+    public void errorIgnoresOperatorsAndEquals() {
+        assertEquals("Error", press("5/0=+").getCurrentEntry());
+        assertEquals("Error", press("5/0==").getCurrentEntry());
+        assertEquals("Error", press("5/0=s").getCurrentEntry());
+    }
+
+    @Test
+    public void digitAfterErrorStartsFresh() {
+        // after Error, typing 2 + 3 = works like a brand-new calculation
+        assertEquals("5", press("5/0=2+3=").getCurrentEntry());
+    }
+
+    @Test
+    public void clearEntryAfterErrorResets() {
+        assertEquals("0", press("5/0=c").getCurrentEntry());
+    }
+
+    @Test
+    public void errorInTheMiddleOfAChain() {
+        // 5 / 0 + : the + would calculate 5/0 -> Error
+        assertEquals("Error", press("5/0+").getCurrentEntry());
+    }
+
+    // ---------- Milestone 7: 10-digit limit ----------
+
+    @Test
+    public void inputStopsAtTenDigits() {
+        assertEquals("1234567890", press("123456789012").getCurrentEntry());
+    }
+
+    @Test
+    public void minusAndDotDontCountAsDigits() {
+        assertEquals("-0.123456789", press("0.123456789s").getCurrentEntry());
+    }
+
+    @Test
+    public void noDotWhenDisplayFull() {
+        assertEquals("1234567890", press("1234567890.").getCurrentEntry());
+    }
+
+    // ---------- Milestone 7: formatting results ----------
+
+    @Test
+    public void floatingPointNoiseHidden() {
+        assertEquals("0.3", press("0.1+0.2=").getCurrentEntry());
+    }
+
+    @Test
+    public void oneThirdRoundedToFit() {
+        assertEquals("0.333333333", press("1/3=").getCurrentEntry());
+    }
+
+    @Test
+    public void twoThirdsRoundsUp() {
+        assertEquals("0.666666667", press("2/3=").getCurrentEntry());
+    }
+
+    @Test
+    public void bigResultNoScientificNotation() {
+        // 99999 * 99999 = 9999800001 (10 digits), not 9.999800001E9
+        assertEquals("9999800001", press("99999*99999=").getCurrentEntry());
+    }
+
+    @Test
+    public void tooBigShowsError() {
+        // 99999 * 999999 = 99998900001 (11 digits): doesn't fit
+        assertEquals("Error", press("99999*999999=").getCurrentEntry());
+    }
+
+    @Test
+    public void tinyResultRoundsToZero() {
+        // 0.000000001 / 10 is too small for 10 digits -> 0
+        assertEquals("0", press("0.000000001/10=").getCurrentEntry());
+    }
+
+    @Test
+    public void wholeNumberHasNoDecimalPoint() {
+        assertEquals("100", press("50*2=").getCurrentEntry());
+    }
+
+    // ---------- Milestone 7: +/- ----------
+
+    @Test
+    public void toggleSignOnZeroDoesNothing() {
+        assertEquals("0", press("s").getCurrentEntry());
+    }
+
+    @Test
+    public void toggleSignOnZeroPointDoesNothing() {
+        assertEquals("0.", press("0.s").getCurrentEntry());
+    }
+
+    @Test
+    public void toggleSignTwiceGivesBackNumber() {
+        assertEquals("7", press("7ss").getCurrentEntry());
+    }
+
+    @Test
+    public void toggleSignOnResultIsUsedNext() {
+        // 5 + 3 = 8, +/- -> -8, then + 2 = -6
+        assertEquals("-6", press("5+3=s+2=").getCurrentEntry());
+    }
+
+    @Test
+    public void toggleSignRightAfterOperator() {
+        // 5 + +/- = means 5 + (-5) = 0
+        assertEquals("0", press("5+s=").getCurrentEntry());
+    }
+
+    // ---------- Milestone 7: rotation (save / restore) ----------
+
+    @Test
+    public void stateSurvivesSaveAndRestore() {
+        CalculatorEngine before = press("5+3");
+
+        // what MainActivity saves in onSaveInstanceState...
+        CalculatorEngine after = new CalculatorEngine();
+        after.restoreState(before.getCurrentEntry(), before.getStoredValue(),
+                before.getPendingOperator(), before.isStartNewEntry(), before.isError());
+
+        // ...the calculation carries on as if nothing happened
+        after.inputEquals();
+        assertEquals("8", after.getCurrentEntry());
     }
 }

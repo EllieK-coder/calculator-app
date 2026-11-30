@@ -29,6 +29,13 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             R.id.btn_5, R.id.btn_6, R.id.btn_7, R.id.btn_8, R.id.btn_9
     };
 
+    // Keys for saving the engine's state when the screen rotates.
+    private static final String KEY_ENTRY = "entry";
+    private static final String KEY_STORED = "stored";
+    private static final String KEY_OPERATOR = "operator";
+    private static final String KEY_START_NEW = "startNew";
+    private static final String KEY_ERROR = "error";
+
     // Every other button.
     private static final int[] OTHER_IDS = {
             R.id.btn_dot, R.id.btn_add, R.id.btn_sub, R.id.btn_mul, R.id.btn_div,
@@ -55,6 +62,17 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         });
 
         tvDisplay = findViewById(R.id.tv_display);
+
+        // Rotation destroys and recreates this activity (and a new, empty engine).
+        // If Android handed us a saved Bundle, put the old state back into the engine.
+        if (savedInstanceState != null) {
+            engine.restoreState(
+                    savedInstanceState.getString(KEY_ENTRY, "0"),
+                    savedInstanceState.getDouble(KEY_STORED, 0),
+                    savedInstanceState.getChar(KEY_OPERATOR, ' '),
+                    savedInstanceState.getBoolean(KEY_START_NEW, false),
+                    savedInstanceState.getBoolean(KEY_ERROR, false));
+        }
 
         // Give every button the SAME listener: this activity.
         // All clicks end up in onClick(View v) below.
@@ -105,6 +123,18 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         }
 
         updateDisplay();
+    }
+
+    // Called by Android just BEFORE the activity is destroyed for a rotation.
+    // Whatever we put in outState comes back as savedInstanceState in onCreate.
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_ENTRY, engine.getCurrentEntry());
+        outState.putDouble(KEY_STORED, engine.getStoredValue());
+        outState.putChar(KEY_OPERATOR, engine.getPendingOperator());
+        outState.putBoolean(KEY_START_NEW, engine.isStartNewEntry());
+        outState.putBoolean(KEY_ERROR, engine.isError());
     }
 
     // The ONLY place the display is written. After every key press,
